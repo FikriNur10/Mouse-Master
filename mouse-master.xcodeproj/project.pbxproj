@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		AADD0000000000000000F004 /* MouseMasterUI in Frameworks */ = {isa = PBXBuildFile; productRef = AACC0000000000000000F004 /* MouseMasterUI */; };
+		AADD0000000000000000E003 /* MouseMasterEngine in Frameworks */ = {isa = PBXBuildFile; productRef = AACC0000000000000000E003 /* MouseMasterEngine */; };
+		AADD0000000000000000D002 /* MouseMasterData in Frameworks */ = {isa = PBXBuildFile; productRef = AACC0000000000000000D002 /* MouseMasterData */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		E888744A3001E21800D94C88 /* mouse-master.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "mouse-master.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +29,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AADD0000000000000000F004 /* MouseMasterUI in Frameworks */,
+				AADD0000000000000000E003 /* MouseMasterEngine in Frameworks */,
+				AADD0000000000000000D002 /* MouseMasterData in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +74,9 @@
 			);
 			name = "mouse-master";
 			packageProductDependencies = (
+				AACC0000000000000000F004 /* MouseMasterUI */,
+				AACC0000000000000000E003 /* MouseMasterEngine */,
+				AACC0000000000000000D002 /* MouseMasterData */,
 			);
 			productName = "mouse-master";
 			productReference = E888744A3001E21800D94C88 /* mouse-master.app */;
@@ -94,6 +106,9 @@
 			);
 			mainGroup = E88874413001E21800D94C88;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AABB0000000000000000F0FF /* XCLocalSwiftPackageReference "Packages/MouseMasterKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E888744B3001E21800D94C88 /* Products */;
 			projectDirPath = "";
@@ -178,7 +193,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -235,7 +250,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MACOSX_DEPLOYMENT_TARGET = 26.5;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
@@ -251,8 +266,10 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_APP_SANDBOX = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -269,7 +286,7 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
@@ -281,8 +298,10 @@
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_APP_SANDBOX = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
+				INFOPLIST_KEY_LSUIElement = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -299,7 +318,7 @@
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -325,6 +344,28 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AABB0000000000000000F0FF /* XCLocalSwiftPackageReference "Packages/MouseMasterKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "Packages/MouseMasterKit";
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AACC0000000000000000F004 /* MouseMasterUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MouseMasterUI;
+		};
+		AACC0000000000000000E003 /* MouseMasterEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MouseMasterEngine;
+		};
+		AACC0000000000000000D002 /* MouseMasterData */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MouseMasterData;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E88874423001E21800D94C88 /* Project object */;
 }
