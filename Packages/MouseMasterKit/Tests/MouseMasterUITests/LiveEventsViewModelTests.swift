@@ -51,4 +51,55 @@ struct LiveEventsViewModelTests {
         vm.stop()
         #expect(!vm.isObserving)
     }
+
+    // Throttling: ingested events stay buffered (no observed mutation) until a flush.
+    @Test("events are buffered until flushed")
+    func buffersUntilFlush() {
+        let vm = makeViewModel()
+        vm.ingest(MouseEvent(kind: .buttonDown(.left)))
+        vm.ingest(MouseEvent(kind: .buttonUp(.left)))
+        #expect(vm.entries.isEmpty)
+        vm.flush()
+        #expect(vm.entries.count == 2)
+    }
+
+    // Newest event ends up first (the view shows newest-first).
+    @Test("flush inserts the batch newest-first")
+    func newestFirst() {
+        let vm = makeViewModel()
+        vm.ingest(MouseEvent(kind: .buttonDown(.left)))
+        vm.ingest(MouseEvent(kind: .scroll(deltaX: 0, deltaY: 1)))
+        vm.flush()
+        guard case .scroll? = vm.entries.first?.event.kind else {
+            Issue.record("expected the most recent event (scroll) first"); return
+        }
+    }
+
+    @Test("flush with nothing pending is a no-op")
+    func emptyFlush() {
+        let vm = makeViewModel()
+        vm.flush()
+        #expect(vm.entries.isEmpty)
+    }
+
+    // The history stays capped even under a flood.
+    @Test("entries are capped at the maximum")
+    func capped() {
+        let vm = makeViewModel()
+        for _ in 0..<250 { vm.ingest(MouseEvent(kind: .dragged(deltaX: 1, deltaY: 0))) }
+        vm.flush()
+        #expect(vm.entries.count == 200)
+    }
+
+    // Clear empties both the visible list and the pending buffer.
+    @Test("clear empties entries and the pending buffer")
+    func clearResets() {
+        let vm = makeViewModel()
+        vm.ingest(MouseEvent(kind: .buttonDown(.left)))
+        vm.flush()
+        vm.ingest(MouseEvent(kind: .buttonUp(.left))) // now pending
+        vm.clear()
+        vm.flush()
+        #expect(vm.entries.isEmpty)
+    }
 }
