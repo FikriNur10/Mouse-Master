@@ -69,4 +69,53 @@ struct MappingEditorViewModelTests {
         let vm = editor(existing: mapping)
         #expect(vm.buildMapping()?.id == mapping.id)
     }
+
+    // The gesture qualifier turns a recorded button into a gesture trigger.
+    @Test("gesture qualifier produces a gesture trigger")
+    func gestureQualifier() {
+        let vm = editor()
+        vm.trigger = aTrigger
+        vm.triggerKind = .gesture
+        vm.gestureDirection = .right
+        #expect(vm.effectiveTrigger == .gesture(.extra(4), .right, modifiers: []))
+        #expect(vm.buildMapping()?.trigger == .gesture(.extra(4), .right, modifiers: []))
+    }
+
+    @Test("long-press qualifier produces a long-press trigger")
+    func longPressQualifier() {
+        let vm = editor()
+        vm.trigger = aTrigger
+        vm.triggerKind = .longPress
+        #expect(vm.effectiveTrigger == .button(.extra(4), click: .longPress, modifiers: []))
+    }
+
+    // Scroll triggers can't be held/flicked, so the qualifier is ignored.
+    @Test("scroll trigger ignores the button qualifier")
+    func scrollIgnoresQualifier() {
+        let vm = editor()
+        vm.trigger = .scroll(.up, modifiers: [])
+        vm.triggerKind = .gesture
+        #expect(!vm.isButtonTrigger)
+        #expect(vm.effectiveTrigger == .scroll(.up, modifiers: []))
+    }
+
+    // Editing a gesture mapping round-trips through the pickers.
+    @Test("decomposes an existing gesture into pickers")
+    func decomposesGesture() {
+        let mapping = Mapping(trigger: .gesture(.extra(5), .down, modifiers: [.control]), action: .doNothing)
+        let vm = editor(existing: mapping)
+        #expect(vm.triggerKind == .gesture)
+        #expect(vm.gestureDirection == .down)
+        #expect(vm.isButtonTrigger)
+        #expect(vm.effectiveTrigger == mapping.trigger)
+        #expect(vm.buildMapping()?.trigger == mapping.trigger)
+    }
+
+    @Test("decomposes an existing long-press into the kind picker")
+    func decomposesLongPress() {
+        let mapping = Mapping(trigger: .button(.middle, click: .longPress, modifiers: []), action: .doNothing)
+        let vm = editor(existing: mapping)
+        #expect(vm.triggerKind == .longPress)
+        #expect(vm.effectiveTrigger == mapping.trigger)
+    }
 }

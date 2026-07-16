@@ -113,4 +113,14 @@ struct ScrollDirectionTests {
     func zero() {
         #expect(ScrollDirection(deltaX: 0, deltaY: 0) == nil)
     }
+
+    // Motion uses screen coordinates: +y is DOWN (opposite of the scroll init).
+    @Test("motion direction treats +y as down")
+    func motionDirection() {
+        #expect(ScrollDirection(motionX: 30, motionY: 1) == .right)
+        #expect(ScrollDirection(motionX: -30, motionY: 1) == .left)
+        #expect(ScrollDirection(motionX: 1, motionY: 30) == .down)
+        #expect(ScrollDirection(motionX: 1, motionY: -30) == .up)
+        #expect(ScrollDirection(motionX: 0, motionY: 0) == nil)
+    }
 }

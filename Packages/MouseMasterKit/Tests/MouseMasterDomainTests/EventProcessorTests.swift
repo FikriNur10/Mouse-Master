@@ -90,6 +90,53 @@ struct EventProcessorTests {
         #expect(decision.consume)
     }
 
+    // Hold + flick past the distance threshold resolves to a gesture on release.
+    @Test("hold + flick past the threshold fires a gesture")
+    func gestureFlick() {
+        let engine = engine(binding: .gesture(button, .right, modifiers: []), to: .doNothing)
+        var processor = EventProcessor()
+        let down = processor.decide(MouseEvent(kind: .buttonDown(button), timestamp: 0), using: engine, isEnabled: true)
+        #expect(down.action == nil)   // deferred: not fired on press
+        #expect(down.consume)         // but swallowed
+        _ = processor.decide(MouseEvent(kind: .dragged(deltaX: 30, deltaY: 2), timestamp: 0.05), using: engine, isEnabled: true)
+        let up = processor.decide(MouseEvent(kind: .buttonUp(button), timestamp: 0.1), using: engine, isEnabled: true)
+        #expect(up.action == .doNothing)
+        #expect(up.consume)
+    }
+
+    // Holding past the duration (without moving) resolves to a long-press.
+    @Test("holding past the duration fires a long-press")
+    func longPress() {
+        let engine = engine(binding: .button(button, click: .longPress, modifiers: []), to: .system(.mute))
+        var processor = EventProcessor()
+        _ = processor.decide(MouseEvent(kind: .buttonDown(button), timestamp: 0), using: engine, isEnabled: true)
+        let up = processor.decide(MouseEvent(kind: .buttonUp(button), timestamp: 0.5), using: engine, isEnabled: true)
+        #expect(up.action == .system(.mute))
+        #expect(up.consume)
+    }
+
+    // A quick, still click on a gesture button falls back to single-click.
+    @Test("a quick click on a gesture button falls back to single")
+    func deferredQuickClickIsSingle() {
+        let engine = RuleEngine(ruleSet: CompiledRuleSet(mappings: [
+            Mapping(trigger: .gesture(button, .right, modifiers: []), action: .doNothing),
+            Mapping(trigger: .button(button, click: .single, modifiers: []), action: .system(.mute)),
+        ]))
+        var processor = EventProcessor()
+        _ = processor.decide(MouseEvent(kind: .buttonDown(button), timestamp: 0), using: engine, isEnabled: true)
+        let up = processor.decide(MouseEvent(kind: .buttonUp(button), timestamp: 0.1), using: engine, isEnabled: true)
+        #expect(up.action == .system(.mute)) // single, not gesture
+    }
+
+    // A drag with no deferred press in flight is an ordinary drag — pass through.
+    @Test("a drag with no active press passes through")
+    func idleDragPassesThrough() {
+        let engine = engine(binding: .button(button, click: .single, modifiers: []), to: .doNothing)
+        var processor = EventProcessor()
+        let drag = processor.decide(MouseEvent(kind: .dragged(deltaX: 40, deltaY: 0)), using: engine, isEnabled: true)
+        #expect(drag == .passThrough)
+    }
+
     // Each consumed down is matched by exactly one consumed up (state clears).
     @Test("consumed-button state clears after the up")
     func stateClears() {

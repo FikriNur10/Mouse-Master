@@ -160,4 +160,17 @@ struct EventTranslationTests {
     func unmodeledType() throws {
         #expect(translate(try mouseEvent(.mouseMoved), ofType: .mouseMoved) == nil)
     }
+
+    // Dragged events carry incremental pointer motion for gesture recognition.
+    @Test("dragged carries motion deltas")
+    func draggedDeltas() throws {
+        let event = try mouseEvent(.leftMouseDragged)
+        event.setIntegerValueField(.mouseEventDeltaX, value: 12)
+        event.setIntegerValueField(.mouseEventDeltaY, value: -3)
+        guard case .dragged(let dx, let dy)? = translate(event, ofType: .leftMouseDragged)?.kind else {
+            Issue.record("expected a dragged event"); return
+        }
+        #expect(dx == 12)
+        #expect(dy == -3)
+    }
 }

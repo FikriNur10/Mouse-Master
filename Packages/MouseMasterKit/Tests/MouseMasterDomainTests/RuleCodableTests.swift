@@ -29,8 +29,10 @@ struct RuleCodableTests {
     func trigger() throws {
         let button = Trigger.button(.extra(4), click: .longPress, modifiers: [.command, .option])
         let scroll = Trigger.scroll(.left, modifiers: [])
+        let gesture = Trigger.gesture(.extra(5), .down, modifiers: [.control])
         #expect(try roundTrip(button) == button)
         #expect(try roundTrip(scroll) == scroll)
+        #expect(try roundTrip(gesture) == gesture)
     }
 
     @Test("Action round-trips across its cases")

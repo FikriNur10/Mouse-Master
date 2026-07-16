@@ -11,6 +11,8 @@ extension Trigger {
             return "\(modifiers.symbolString)\(button.description)\(suffix)"
         case .scroll(let direction, let modifiers):
             return "\(modifiers.symbolString)scroll \(direction.rawValue)"
+        case .gesture(let button, let direction, let modifiers):
+            return "\(modifiers.symbolString)\(button.description) gesture \(direction.rawValue)"
         }
     }
 }
