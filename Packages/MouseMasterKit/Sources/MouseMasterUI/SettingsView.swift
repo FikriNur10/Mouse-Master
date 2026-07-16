@@ -34,6 +34,9 @@ public struct SettingsView: View {
             LiveEventsView(model: liveEvents, permissions: permissions)
                 .padding()
                 .tabItem { Label("Live Events", systemImage: "dot.radiowaves.left.and.right") }
+
+            AboutView()
+                .tabItem { Label("About", systemImage: "info.circle") }
         }
         .frame(width: 580, height: 480)
     }
