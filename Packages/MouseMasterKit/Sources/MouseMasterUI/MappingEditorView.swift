@@ -19,16 +19,29 @@ struct MappingEditorView: View {
                 .font(.headline)
 
             GroupBox("Trigger") {
-                HStack {
-                    Text(model.trigger?.summary ?? "Not set")
-                        .font(.body.monospaced())
-                        .foregroundStyle(model.trigger == nil ? .secondary : .primary)
-                    Spacer()
-                    if model.isRecording {
-                        Text("Press a button or scroll…").foregroundStyle(.secondary)
-                        Button("Cancel", action: model.cancelRecording)
-                    } else {
-                        Button(model.trigger == nil ? "Record" : "Re-record", action: model.startRecording)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text(model.effectiveTrigger?.summary ?? "Not set")
+                            .font(.body.monospaced())
+                            .foregroundStyle(model.effectiveTrigger == nil ? .secondary : .primary)
+                        Spacer()
+                        if model.isRecording {
+                            Text("Press a button or scroll…").foregroundStyle(.secondary)
+                            Button("Cancel", action: model.cancelRecording)
+                        } else {
+                            Button(model.trigger == nil ? "Record" : "Re-record", action: model.startRecording)
+                        }
+                    }
+                    // Qualifier applies to buttons only (scroll can't be held/flicked).
+                    if model.isButtonTrigger {
+                        Picker("Kind", selection: $model.triggerKind) {
+                            ForEach(TriggerKind.allCases, id: \.self) { Text($0.label).tag($0) }
+                        }
+                        if model.triggerKind == .gesture {
+                            Picker("Direction", selection: $model.gestureDirection) {
+                                ForEach(ScrollDirection.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                            }
+                        }
                     }
                 }
                 .padding(6)

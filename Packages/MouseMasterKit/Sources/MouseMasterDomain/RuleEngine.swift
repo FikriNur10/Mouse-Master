@@ -44,6 +44,10 @@ public struct RuleEngine: Sendable {
                 return nil
             }
             return .scroll(direction, modifiers: event.modifiers)
+        case .dragged:
+            // Motion carries no immediate trigger on its own; gestures are
+            // recognized statefully in `EventProcessor` across a whole press.
+            return nil
         }
     }
 }

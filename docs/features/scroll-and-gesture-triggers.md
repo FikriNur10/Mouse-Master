@@ -1,6 +1,7 @@
 # Feature: Scroll & Gesture Triggers
 
-**Status:** Planned — M2 (capture), M3 (model), M5 (execution)
+**Status:** Scroll shipped. Gesture (hold + flick) and long-press shipped — recognized
+on button-up by `EventProcessor`; double-click deferred to a follow-up.
 **Depends on:** [Permissions & Onboarding](permissions-and-onboarding.md),
 [Action Library](action-library.md)
 
@@ -28,7 +29,15 @@ A scroll wheel and pointer motion are expressive inputs that macOS underuses. Us
     cardinal direction (↑ ↓ ← →) → release.
   - Recognized on button-up by evaluating the accumulated motion vector; no on-screen
     drawing required for v1.
-- Scroll and gesture events with no matching rule pass through natively.
+- **Long-press:** hold a button past a duration threshold without moving → recognized on
+  button-up (fires on release).
+- **Binding-aware deferral:** the recognizer defers a button's decision to button-up **only**
+  when that button+modifiers carries a gesture or long-press binding
+  (`CompiledRuleSet.hasDeferredTrigger`); otherwise single-click keeps its instant
+  fire-on-press behavior — zero latency/regression for ordinary mappings. A deferred button's
+  short, still click falls back to single-click.
+- Thresholds (current defaults, `EventProcessor`): gesture distance 25 pt, long-press 0.4 s.
+- Scroll, gesture, and drag events with no matching rule pass through natively.
 
 ## Performance note
 
@@ -39,9 +48,9 @@ release — it must not allocate or lock per event (see
 
 ## Acceptance criteria
 
-- [ ] Vertical and horizontal scroll directions are distinguished.
-- [ ] Modifier-qualified scroll triggers fire only with the modifier held.
-- [ ] A gesture fires only when motion exceeds the distance threshold in the matched
+- [x] Vertical and horizontal scroll directions are distinguished.
+- [x] Modifier-qualified scroll triggers fire only with the modifier held.
+- [x] A gesture fires only when motion exceeds the distance threshold in the matched
       direction.
 - [ ] Per-app scroll inversion applies without affecting other apps.
 - [ ] High-frequency scroll input does not disable the event tap (no timeout).

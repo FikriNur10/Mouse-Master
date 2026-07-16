@@ -54,4 +54,20 @@ struct CompiledRuleSetTests {
         ])
         #expect(set.conflicts.isEmpty)
     }
+
+    // The recognizer defers a button only when it carries a long-press or gesture
+    // binding for the exact modifiers held.
+    @Test("hasDeferredTrigger detects long-press and gesture bindings")
+    func deferredDetection() {
+        let gestureButton = MouseButton.extra(4)
+        let set = CompiledRuleSet(mappings: [
+            Mapping(trigger: .gesture(gestureButton, .left, modifiers: []), action: .doNothing),
+            Mapping(trigger: .button(.middle, click: .longPress, modifiers: []), action: .doNothing),
+            Mapping(trigger: .button(.right, click: .single, modifiers: []), action: .doNothing),
+        ])
+        #expect(set.hasDeferredTrigger(for: gestureButton, modifiers: []))    // gesture
+        #expect(set.hasDeferredTrigger(for: .middle, modifiers: []))          // long-press
+        #expect(!set.hasDeferredTrigger(for: .right, modifiers: []))          // only single
+        #expect(!set.hasDeferredTrigger(for: gestureButton, modifiers: [.command])) // modifier mismatch
+    }
 }

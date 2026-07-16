@@ -25,6 +25,22 @@ public enum ActionKind: String, CaseIterable, Sendable {
     }
 }
 
+/// The qualifier applied to a recorded *button* trigger. Recording captures the
+/// button; the user then picks how it must be performed to fire.
+public enum TriggerKind: String, CaseIterable, Sendable {
+    case single
+    case longPress
+    case gesture
+
+    public var label: String {
+        switch self {
+        case .single: "Single Click"
+        case .longPress: "Long Press"
+        case .gesture: "Gesture (hold + flick)"
+        }
+    }
+}
+
 /// State for the add/edit-mapping form.
 ///
 /// The action is edited as flat fields (one per variant) and assembled into an
@@ -37,7 +53,12 @@ public final class MappingEditorViewModel: Identifiable {
     /// Stable identity so the editor can drive a `.sheet(item:)`.
     public let id = UUID()
 
+    /// The recorded base trigger. For buttons this is always the plain
+    /// single-click form; the qualifier lives in `triggerKind`/`gestureDirection`
+    /// and is applied in `effectiveTrigger`.
     public var trigger: Trigger?
+    public var triggerKind: TriggerKind = .single
+    public var gestureDirection: ScrollDirection = .up
     public private(set) var isRecording = false
 
     public var actionKind: ActionKind
@@ -63,7 +84,27 @@ public final class MappingEditorViewModel: Identifiable {
         self.setRecording = setRecording
         self.isEditing = existing != nil
         self.editingID = existing?.id
-        self.trigger = existing?.trigger
+
+        // Decompose an existing trigger: normalize the base to a plain button and
+        // carry the qualifier (kind + gesture direction) separately, so the
+        // editor's pickers round-trip an edited mapping.
+        var baseTrigger = existing?.trigger
+        var triggerKind = TriggerKind.single
+        var gestureDirection = ScrollDirection.up
+        switch existing?.trigger {
+        case .button(let button, .longPress, let modifiers):
+            baseTrigger = .button(button, click: .single, modifiers: modifiers)
+            triggerKind = .longPress
+        case .gesture(let button, let direction, let modifiers):
+            baseTrigger = .button(button, click: .single, modifiers: modifiers)
+            triggerKind = .gesture
+            gestureDirection = direction
+        case .button, .scroll, .none:
+            break // single-click button, scroll, or new mapping: base as-is
+        }
+        self.trigger = baseTrigger
+        self.triggerKind = triggerKind
+        self.gestureDirection = gestureDirection
 
         // Decompose an existing action into editable fields; defaults otherwise.
         var kind = ActionKind.keystroke
@@ -94,7 +135,25 @@ public final class MappingEditorViewModel: Identifiable {
         self.targetButton = targetButton
     }
 
-    public var isValid: Bool { trigger != nil }
+    public var isValid: Bool { effectiveTrigger != nil }
+
+    /// `true` when a button (not a scroll) is recorded, so the kind/gesture
+    /// pickers apply.
+    public var isButtonTrigger: Bool {
+        if case .button? = trigger { return true }
+        return false
+    }
+
+    /// The trigger to persist: the recorded base with the chosen qualifier
+    /// applied. Scroll triggers ignore the qualifier (it only applies to buttons).
+    public var effectiveTrigger: Trigger? {
+        guard case .button(let button, _, let modifiers)? = trigger else { return trigger }
+        switch triggerKind {
+        case .single: return .button(button, click: .single, modifiers: modifiers)
+        case .longPress: return .button(button, click: .longPress, modifiers: modifiers)
+        case .gesture: return .gesture(button, gestureDirection, modifiers: modifiers)
+        }
+    }
 
     // MARK: - Trigger recording
 
@@ -129,7 +188,7 @@ public final class MappingEditorViewModel: Identifiable {
     // MARK: - Result
 
     public func buildMapping() -> Mapping? {
-        guard let trigger else { return nil }
+        guard let trigger = effectiveTrigger else { return nil }
         return Mapping(id: editingID ?? UUID(), trigger: trigger, action: buildAction())
     }
 

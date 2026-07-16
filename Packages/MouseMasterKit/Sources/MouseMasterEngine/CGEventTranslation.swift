@@ -70,27 +70,35 @@ func symbolicHotkeyKeyFlags(keyCode: Int, modifiers: ModifierKeys) -> CGEventFla
 /// unit-tested directly against constructed `CGEvent`s.
 func translate(_ event: CGEvent, ofType type: CGEventType) -> MouseEvent? {
     let modifiers = ModifierKeys(cgFlags: event.flags)
+    // CoreGraphics timestamps are nanoseconds since boot; seconds are the unit
+    // the temporal recognizer reasons in.
+    let timestamp = Double(event.timestamp) / 1_000_000_000
 
     switch type {
     case .leftMouseDown:
-        return MouseEvent(kind: .buttonDown(.left), modifiers: modifiers)
+        return MouseEvent(kind: .buttonDown(.left), modifiers: modifiers, timestamp: timestamp)
     case .leftMouseUp:
-        return MouseEvent(kind: .buttonUp(.left), modifiers: modifiers)
+        return MouseEvent(kind: .buttonUp(.left), modifiers: modifiers, timestamp: timestamp)
     case .rightMouseDown:
-        return MouseEvent(kind: .buttonDown(.right), modifiers: modifiers)
+        return MouseEvent(kind: .buttonDown(.right), modifiers: modifiers, timestamp: timestamp)
     case .rightMouseUp:
-        return MouseEvent(kind: .buttonUp(.right), modifiers: modifiers)
+        return MouseEvent(kind: .buttonUp(.right), modifiers: modifiers, timestamp: timestamp)
     case .otherMouseDown:
         let number = Int(event.getIntegerValueField(.mouseEventButtonNumber))
-        return MouseEvent(kind: .buttonDown(MouseButton(buttonNumber: number)), modifiers: modifiers)
+        return MouseEvent(kind: .buttonDown(MouseButton(buttonNumber: number)), modifiers: modifiers, timestamp: timestamp)
     case .otherMouseUp:
         let number = Int(event.getIntegerValueField(.mouseEventButtonNumber))
-        return MouseEvent(kind: .buttonUp(MouseButton(buttonNumber: number)), modifiers: modifiers)
+        return MouseEvent(kind: .buttonUp(MouseButton(buttonNumber: number)), modifiers: modifiers, timestamp: timestamp)
     case .scrollWheel:
         // Axis 1 is vertical, axis 2 is horizontal (line units).
         let deltaY = Int(event.getIntegerValueField(.scrollWheelEventDeltaAxis1))
         let deltaX = Int(event.getIntegerValueField(.scrollWheelEventDeltaAxis2))
-        return MouseEvent(kind: .scroll(deltaX: deltaX, deltaY: deltaY), modifiers: modifiers)
+        return MouseEvent(kind: .scroll(deltaX: deltaX, deltaY: deltaY), modifiers: modifiers, timestamp: timestamp)
+    case .leftMouseDragged, .rightMouseDragged, .otherMouseDragged:
+        // Incremental pointer motion while a button is held (screen points).
+        let deltaX = Int(event.getIntegerValueField(.mouseEventDeltaX))
+        let deltaY = Int(event.getIntegerValueField(.mouseEventDeltaY))
+        return MouseEvent(kind: .dragged(deltaX: deltaX, deltaY: deltaY), modifiers: modifiers, timestamp: timestamp)
     default:
         return nil
     }

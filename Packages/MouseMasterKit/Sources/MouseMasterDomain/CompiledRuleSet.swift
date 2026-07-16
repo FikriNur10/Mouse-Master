@@ -34,6 +34,19 @@ public struct CompiledRuleSet: Sendable, Equatable {
         table[trigger]
     }
 
+    /// Whether `button` (with these `modifiers`) has any binding that can only be
+    /// resolved *after* the press — a long-press or a gesture. The recognizer
+    /// uses this to decide whether to defer a button-down or fire it instantly,
+    /// so ordinary single-click mappings keep their zero-latency behavior.
+    public func hasDeferredTrigger(for button: MouseButton, modifiers: ModifierKeys) -> Bool {
+        if action(for: .button(button, click: .longPress, modifiers: modifiers)) != nil {
+            return true
+        }
+        return ScrollDirection.allCases.contains {
+            action(for: .gesture(button, $0, modifiers: modifiers)) != nil
+        }
+    }
+
     /// Number of distinct bound triggers.
     public var count: Int { table.count }
 

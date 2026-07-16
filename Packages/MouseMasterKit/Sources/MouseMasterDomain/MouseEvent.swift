@@ -41,13 +41,22 @@ public struct MouseEvent: Sendable, Equatable {
         case buttonUp(MouseButton)
         /// Scroll deltas: `deltaX` horizontal, `deltaY` vertical (line units).
         case scroll(deltaX: Int, deltaY: Int)
+        /// Pointer motion while a button is held, in screen points (`+x` right,
+        /// `+y` down). Accumulated between a button's down and up to recognize
+        /// mouse gestures.
+        case dragged(deltaX: Int, deltaY: Int)
     }
 
     public let kind: Kind
     public let modifiers: ModifierKeys
+    /// Monotonic event time in seconds. Used for temporal recognition
+    /// (long-press duration). Defaults to `0` for events where timing is
+    /// irrelevant or unavailable (e.g. constructed in tests).
+    public let timestamp: Double
 
-    public init(kind: Kind, modifiers: ModifierKeys = []) {
+    public init(kind: Kind, modifiers: ModifierKeys = [], timestamp: Double = 0) {
         self.kind = kind
         self.modifiers = modifiers
+        self.timestamp = timestamp
     }
 }

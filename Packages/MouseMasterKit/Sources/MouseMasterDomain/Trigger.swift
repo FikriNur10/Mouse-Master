@@ -27,4 +27,23 @@ public enum Trigger: Hashable, Sendable, Codable {
     case button(MouseButton, click: ClickKind, modifiers: ModifierKeys)
     /// A scroll in a direction, qualified by the modifiers held.
     case scroll(ScrollDirection, modifiers: ModifierKeys)
+    /// A "mouse gesture": hold a button, move the pointer past a distance
+    /// threshold in a cardinal direction, release. Recognized on button-up.
+    /// Reuses `ScrollDirection` for the four cardinal directions.
+    case gesture(MouseButton, ScrollDirection, modifiers: ModifierKeys)
+}
+
+public extension ScrollDirection {
+    /// The cardinal direction of pointer *motion*, in screen coordinates
+    /// (`+x` right, `+y` down). Distinct from `init(deltaX:deltaY:)`, whose
+    /// scroll convention treats `+y` as up. Dominant axis wins; `nil` for no
+    /// motion.
+    init?(motionX: Int, motionY: Int) {
+        if motionX == 0 && motionY == 0 { return nil }
+        if abs(motionX) >= abs(motionY) {
+            self = motionX > 0 ? .right : .left
+        } else {
+            self = motionY > 0 ? .down : .up
+        }
+    }
 }

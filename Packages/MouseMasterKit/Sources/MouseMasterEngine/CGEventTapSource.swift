@@ -194,6 +194,7 @@ public final class CGEventTapSource: EventSource, RemappingEngine, @unchecked Se
             .leftMouseDown, .leftMouseUp,
             .rightMouseDown, .rightMouseUp,
             .otherMouseDown, .otherMouseUp,
+            .leftMouseDragged, .rightMouseDragged, .otherMouseDragged,
             .scrollWheel
         )
 

@@ -11,6 +11,7 @@ extension MouseEvent.Kind {
         case .buttonDown(let button): "\(button.description) button down"
         case .buttonUp(let button): "\(button.description) button up"
         case .scroll(let deltaX, let deltaY): "scroll  Δx \(deltaX)  Δy \(deltaY)"
+        case .dragged(let deltaX, let deltaY): "drag  Δx \(deltaX)  Δy \(deltaY)"
         }
     }
 }
@@ -20,6 +21,7 @@ extension MouseEvent {
         switch kind {
         case .buttonDown, .buttonUp: "cursorarrow.click"
         case .scroll: "arrow.up.arrow.down"
+        case .dragged: "arrow.up.and.down.and.arrow.left.and.right"
         }
     }
 }
