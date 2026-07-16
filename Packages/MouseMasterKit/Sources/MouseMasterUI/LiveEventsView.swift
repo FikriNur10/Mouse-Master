@@ -44,6 +44,9 @@ public struct LiveEventsView: View {
                 .listStyle(.inset)
             }
         }
+        // Only observe while this debug view is visible — see LiveEventsViewModel.
+        .onAppear { model.start() }
+        .onDisappear { model.stop() }
     }
 
     private func unavailable(_ title: String, systemImage: String, message: String) -> some View {

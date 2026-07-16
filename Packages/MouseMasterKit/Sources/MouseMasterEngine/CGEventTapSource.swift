@@ -67,7 +67,13 @@ private final class TapContext: @unchecked Sendable {
     }
 
     func observe(_ event: MouseEvent) {
-        subLock.lock(); let continuations = Array(subscribers.values); subLock.unlock()
+        // Hot path: with no subscribers (the common case — debug view closed and
+        // not recording) skip the array allocation entirely. Avoids per-event work
+        // for high-frequency drag events on the tap thread.
+        subLock.lock()
+        if subscribers.isEmpty { subLock.unlock(); return }
+        let continuations = Array(subscribers.values)
+        subLock.unlock()
         for continuation in continuations { continuation.yield(event) }
     }
 
