@@ -7,8 +7,7 @@ import MouseMasterUI
 /// constructed and wired to the domain's port protocols.
 ///
 /// This is the only type that knows every concrete adapter, which keeps the
-/// modules below unaware of each other (Dependency Inversion). It grows one
-/// dependency at a time as milestones land.
+/// modules below unaware of each other (Dependency Inversion).
 @MainActor
 final class CompositionRoot {
     // Platform adapters (Domain ports → Engine/Data implementations).
@@ -23,6 +22,7 @@ final class CompositionRoot {
     let configurationStore: ConfigurationStore
     let remappingCoordinator: RemappingCoordinator
     let mappingsViewModel: MappingsViewModel
+    let launchAtLoginViewModel: LaunchAtLoginViewModel
 
     init() {
         let service = SystemPermissionService()
@@ -51,6 +51,8 @@ final class CompositionRoot {
         self.remappingCoordinator = coordinator
 
         self.mappingsViewModel = MappingsViewModel(store: store, source: tap, coordinator: coordinator)
+
+        self.launchAtLoginViewModel = LaunchAtLoginViewModel(service: SystemLoginItemService())
 
         // Begin reconciling tap lifecycle + rules with permissions and config.
         coordinator.activate()

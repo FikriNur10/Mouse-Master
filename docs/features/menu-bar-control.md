@@ -1,6 +1,7 @@
 # Feature: Menu-Bar Control
 
-**Status:** Planned — M0 (icon + window), M8 (quick toggles)
+**Status:** In progress — enable switch, permission warning, launch-at-login item, Settings and
+Quit, and active-profile indicator shipped; enabled/disabled icon states not implemented
 **Depends on:** none (the app's primary surface)
 
 ## Summary
@@ -23,7 +24,14 @@ whether the app is active.
   - **Enable / Disable Mouse Master** — global kill switch that pauses *all* remapping and
     lets events pass through natively. The always-available escape hatch referenced by
     [Button Remapping](button-remapping.md).
-  - **Active profile** indicator (from [Per-App Profiles](per-app-profiles.md)).
+  - **Active profile** indicator (from [Per-App Profiles](per-app-profiles.md)) — a grey
+    *Active Profile: <name>* line: the frontmost app's enabled profile, else *Global*, else
+    *None* (Global switched off). Set by `RemappingCoordinator` on its 1 s tick from
+    `Configuration.activeAppProfile(forApp:)` — the same lookup rule resolution uses — so it
+    lags an app switch by up to 1 s.
+  - **Launch at Login** — checkmark item mirroring the Setup-tab toggle; reads *Launch at
+    Login (needs approval)* while System Settings approval is pending (see
+    [Launch at Login](launch-at-login.md)).
   - **Open Settings…** — opens the settings window on demand.
   - **Permissions status** — a warning affordance when a required grant is missing
     (see [Permissions & Onboarding](permissions-and-onboarding.md)).

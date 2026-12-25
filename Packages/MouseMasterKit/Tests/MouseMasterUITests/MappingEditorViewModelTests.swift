@@ -119,3 +119,134 @@ struct MappingEditorViewModelTests {
         #expect(vm.effectiveTrigger == mapping.trigger)
     }
 }
+
+// MARK: - Recording
+
+extension MappingEditorViewModelTests {
+    private func recordingEditor() -> (MappingEditorViewModel, ControllableEventSource, RecordingLog) {
+        let source = ControllableEventSource()
+        let log = RecordingLog()
+        let vm = MappingEditorViewModel(existing: nil, source: source, setRecording: { log.calls.append($0) })
+        return (vm, source, log)
+    }
+
+    @MainActor
+    final class RecordingLog {
+        var calls: [Bool] = []
+    }
+
+    @Test("recording captures the first button press with its modifiers")
+    func recordsButtonPress() async {
+        let (vm, source, log) = recordingEditor()
+        vm.startRecording()
+        #expect(vm.isRecording)
+        #expect(log.calls == [true])
+        #expect(await waitUntil { source.subscriptions == 1 })
+
+        source.send(MouseEvent(kind: .buttonDown(.extra(4)), modifiers: [.command]))
+        #expect(await waitUntil { !vm.isRecording })
+        #expect(vm.trigger == .button(.extra(4), click: .single, modifiers: [.command]))
+        #expect(log.calls == [true, false])
+    }
+
+    // Events that imply no trigger (button-up, drag, zero scroll) are skipped,
+    // and recording continues until a real one arrives.
+    @Test("recording ignores events that imply no trigger")
+    func skipsNonTriggerEvents() async {
+        let (vm, source, _) = recordingEditor()
+        vm.startRecording()
+        #expect(await waitUntil { source.subscriptions == 1 })
+
+        source.send(MouseEvent(kind: .buttonUp(.left)))
+        source.send(MouseEvent(kind: .dragged(deltaX: 50, deltaY: 0)))
+        source.send(MouseEvent(kind: .scroll(deltaX: 0, deltaY: 0)))
+        source.send(MouseEvent(kind: .scroll(deltaX: 0, deltaY: -3)))
+        #expect(await waitUntil { !vm.isRecording })
+        #expect(vm.trigger == .scroll(.down, modifiers: []))
+    }
+
+    @Test("starting twice does not subscribe or signal twice")
+    func startIsIdempotent() async {
+        let (vm, source, log) = recordingEditor()
+        vm.startRecording()
+        vm.startRecording()
+        #expect(await waitUntil { source.subscriptions >= 1 })
+        try? await Task.sleep(for: .milliseconds(50))
+        #expect(source.subscriptions == 1)
+        #expect(log.calls == [true])
+    }
+
+    // Cancel must release suppression and keep whatever trigger was there.
+    @Test("cancel stops recording without changing the trigger")
+    func cancelKeepsTrigger() async {
+        let existing = Mapping(trigger: .button(.middle, click: .single, modifiers: []), action: .doNothing)
+        let source = ControllableEventSource()
+        let log = RecordingLog()
+        let vm = MappingEditorViewModel(existing: existing, source: source, setRecording: { log.calls.append($0) })
+
+        vm.startRecording()
+        #expect(await waitUntil { source.subscriptions == 1 })
+        vm.cancelRecording()
+        source.send(MouseEvent(kind: .buttonDown(.extra(7))))
+        try? await Task.sleep(for: .milliseconds(50))
+
+        #expect(!vm.isRecording)
+        #expect(vm.trigger == existing.trigger)
+        #expect(log.calls == [true, false])
+    }
+
+    @Test("recording can be restarted after finishing")
+    func restartAfterFinish() async {
+        let (vm, source, log) = recordingEditor()
+        vm.startRecording()
+        vm.cancelRecording()
+        vm.startRecording()
+        #expect(vm.isRecording)
+        #expect(await waitUntil { source.subscriptions == 2 })
+        source.send(MouseEvent(kind: .buttonDown(.right)))
+        #expect(await waitUntil { !vm.isRecording })
+        #expect(vm.trigger == .button(.right, click: .single, modifiers: []))
+        #expect(log.calls == [true, false, true, false])
+    }
+}
+
+// MARK: - Picker labels
+
+extension MappingEditorViewModelTests {
+    @Test("every action kind has a distinct, non-empty label")
+    func actionKindLabels() {
+        let labels = ActionKind.allCases.map(\.label)
+        #expect(labels.allSatisfy { !$0.isEmpty })
+        #expect(Set(labels).count == ActionKind.allCases.count)
+        #expect(ActionKind.remapButton.label == "Remap to Button")
+    }
+
+    @Test("every trigger kind has a distinct, non-empty label")
+    func triggerKindLabels() {
+        let labels = TriggerKind.allCases.map(\.label)
+        #expect(labels.allSatisfy { !$0.isEmpty })
+        #expect(Set(labels).count == TriggerKind.allCases.count)
+        #expect(TriggerKind.gesture.label == "Gesture (hold + flick)")
+    }
+}
+
+// MARK: - Double click
+
+extension MappingEditorViewModelTests {
+    @Test("double-click qualifier produces a double-click trigger")
+    func doubleQualifier() {
+        let vm = editor()
+        vm.trigger = aTrigger
+        vm.triggerKind = .double
+        #expect(vm.effectiveTrigger == .button(.extra(4), click: .double, modifiers: []))
+    }
+
+    @Test("decomposes an existing double-click into the kind picker")
+    func decomposesDouble() {
+        let mapping = Mapping(trigger: .button(.middle, click: .double, modifiers: [.option]), action: .doNothing)
+        let vm = editor(existing: mapping)
+        #expect(vm.triggerKind == .double)
+        #expect(vm.trigger == .button(.middle, click: .single, modifiers: [.option]))
+        #expect(vm.buildMapping()?.trigger == mapping.trigger)
+    }
+}

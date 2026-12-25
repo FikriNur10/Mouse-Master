@@ -24,6 +24,11 @@ public final class RemappingCoordinator {
         didSet { applyEnabled() }
     }
 
+    /// What applies right now, for the menu's indicator: the frontmost app's
+    /// enabled profile name, "Global", or "None". Updated on each
+    /// reconciliation tick, so it lags an app switch by up to 1 s.
+    public private(set) var activeProfileName = "Global"
+
     private let engine: RemappingEngine
     private let permissions: PermissionsViewModel
     private let configuration: ConfigurationStore
@@ -70,7 +75,13 @@ public final class RemappingCoordinator {
         // over global. Read on every tick — the poll already picks up permission
         // and config changes; app switches ride the same path (≤1s latency).
         let bundleID = frontmostApp.currentBundleIdentifier()
-        let mappings = configuration.configuration.activeMappings(forApp: bundleID)
+        let config = configuration.configuration
+        let mappings = config.activeMappings(forApp: bundleID)
+        let name = config.activeAppProfile(forApp: bundleID)?.name
+            ?? (config.hasActiveGlobalProfile ? "Global" : "None")
+        // Assign only on change: every write notifies observers, and this runs
+        // once a second.
+        if name != activeProfileName { activeProfileName = name }
         engine.updateRules(RuleEngine(ruleSet: CompiledRuleSet(mappings: mappings)))
         applyEnabled()
     }

@@ -29,12 +29,14 @@ public enum ActionKind: String, CaseIterable, Sendable {
 /// button; the user then picks how it must be performed to fire.
 public enum TriggerKind: String, CaseIterable, Sendable {
     case single
+    case double
     case longPress
     case gesture
 
     public var label: String {
         switch self {
         case .single: "Single Click"
+        case .double: "Double Click"
         case .longPress: "Long Press"
         case .gesture: "Gesture (hold + flick)"
         }
@@ -95,6 +97,9 @@ public final class MappingEditorViewModel: Identifiable {
         case .button(let button, .longPress, let modifiers):
             baseTrigger = .button(button, click: .single, modifiers: modifiers)
             triggerKind = .longPress
+        case .button(let button, .double, let modifiers):
+            baseTrigger = .button(button, click: .single, modifiers: modifiers)
+            triggerKind = .double
         case .gesture(let button, let direction, let modifiers):
             baseTrigger = .button(button, click: .single, modifiers: modifiers)
             triggerKind = .gesture
@@ -150,6 +155,7 @@ public final class MappingEditorViewModel: Identifiable {
         guard case .button(let button, _, let modifiers)? = trigger else { return trigger }
         switch triggerKind {
         case .single: return .button(button, click: .single, modifiers: modifiers)
+        case .double: return .button(button, click: .double, modifiers: modifiers)
         case .longPress: return .button(button, click: .longPress, modifiers: modifiers)
         case .gesture: return .gesture(button, gestureDirection, modifiers: modifiers)
         }

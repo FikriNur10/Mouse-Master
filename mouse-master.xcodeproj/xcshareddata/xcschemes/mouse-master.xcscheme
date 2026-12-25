@@ -26,7 +26,50 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES">
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      codeCoverageEnabled = "YES">
+      <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "MouseMasterDomainTests"
+               BuildableName = "MouseMasterDomainTests"
+               BlueprintName = "MouseMasterDomainTests"
+               ReferencedContainer = "container:Packages/MouseMasterKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "MouseMasterDataTests"
+               BuildableName = "MouseMasterDataTests"
+               BlueprintName = "MouseMasterDataTests"
+               ReferencedContainer = "container:Packages/MouseMasterKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "MouseMasterEngineTests"
+               BuildableName = "MouseMasterEngineTests"
+               BlueprintName = "MouseMasterEngineTests"
+               ReferencedContainer = "container:Packages/MouseMasterKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "MouseMasterUITests"
+               BuildableName = "MouseMasterUITests"
+               BlueprintName = "MouseMasterUITests"
+               ReferencedContainer = "container:Packages/MouseMasterKit">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

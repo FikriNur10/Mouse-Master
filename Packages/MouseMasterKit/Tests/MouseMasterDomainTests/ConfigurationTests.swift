@@ -145,3 +145,109 @@ struct ConfigurationMergeTests {
         #expect(a.collidingProfileIDs(with: b) == [id])
     }
 }
+
+@Suite("Configuration import preview")
+struct ImportPreviewTests {
+    private let safari = ProfileScope.app(bundleIdentifier: "com.apple.Safari")
+
+    @Test("new profiles are listed as added, with no review needed")
+    func cleanAdd() {
+        let current = Configuration(profiles: [Profile(name: "Default")])
+        let imported = Configuration(profiles: [Profile(name: "Safari", scope: safari)])
+        let preview = current.importPreview(of: imported)
+        #expect(preview.added.map(\.name) == ["Safari"])
+        #expect(preview.conflicts.isEmpty)
+        #expect(preview.duplicateScopes.isEmpty)
+        #expect(!preview.needsReview)
+    }
+
+    @Test("same-id profiles are conflicts pairing both sides")
+    func idConflict() {
+        let mine = Profile(name: "Mine", scope: safari)
+        var theirs = mine
+        theirs.name = "Theirs"
+        let preview = Configuration(profiles: [mine]).importPreview(of: Configuration(profiles: [theirs]))
+        #expect(preview.conflicts == [.init(existing: mine, imported: theirs)])
+        #expect(preview.added.isEmpty)
+        #expect(preview.needsReview)
+    }
+
+    // The cross-Mac case: every install has its own global profile id, so a
+    // by-id merge would append a second Global. The preview must flag it.
+    @Test("a new-id profile for an existing scope is flagged as a duplicate")
+    func duplicateScope() {
+        let current = Configuration(profiles: [
+            Profile(name: "Default"),
+            Profile(name: "Safari", scope: safari),
+        ])
+        let imported = Configuration(profiles: [
+            Profile(name: "Default"),
+            Profile(name: "Safari 2", scope: safari),
+            Profile(name: "Music", scope: .app(bundleIdentifier: "com.apple.Music")),
+        ])
+        let preview = current.importPreview(of: imported)
+        #expect(preview.added.count == 3)
+        #expect(Set(preview.duplicateScopes.map(\.name)) == ["Default", "Safari 2"])
+        #expect(preview.needsReview)
+    }
+
+    @Test("importing an empty configuration previews nothing")
+    func emptyImport() {
+        let preview = Configuration.makeDefault().importPreview(of: Configuration(profiles: []))
+        #expect(preview.added.isEmpty && preview.conflicts.isEmpty && !preview.needsReview)
+    }
+
+    // The preview must describe exactly what merging does.
+    @Test("preview agrees with merging")
+    func previewMatchesMerge() {
+        let mine = Profile(name: "Mine")
+        var theirs = mine
+        theirs.name = "Theirs"
+        let current = Configuration(profiles: [mine])
+        let imported = Configuration(profiles: [theirs, Profile(name: "New", scope: safari)])
+        let preview = current.importPreview(of: imported)
+        let merged = current.merging(imported, strategy: .keepExisting)
+        #expect(merged.profiles.count == current.profiles.count + preview.added.count)
+    }
+}
+
+@Suite("Configuration active profile")
+struct ActiveProfileTests {
+    private let safari = ProfileScope.app(bundleIdentifier: "com.apple.Safari")
+
+    @Test("finds the enabled profile for the app")
+    func findsAppProfile() {
+        let config = Configuration(profiles: [Profile(name: "Default"), Profile(name: "Safari", scope: safari)])
+        #expect(config.activeAppProfile(forApp: "com.apple.Safari")?.name == "Safari")
+    }
+
+    @Test("skips a disabled app profile")
+    func skipsDisabled() {
+        let config = Configuration(profiles: [Profile(name: "Safari", scope: safari, isEnabled: false)])
+        #expect(config.activeAppProfile(forApp: "com.apple.Safari") == nil)
+    }
+
+    // Disabled first, enabled second: the enabled one applies.
+    @Test("a later enabled duplicate wins over a disabled one")
+    func enabledDuplicate() {
+        let config = Configuration(profiles: [
+            Profile(name: "Old", scope: safari, isEnabled: false),
+            Profile(name: "New", scope: safari),
+        ])
+        #expect(config.activeAppProfile(forApp: "com.apple.Safari")?.name == "New")
+    }
+
+    @Test("no app or unknown app has no app profile")
+    func noApp() {
+        let config = Configuration(profiles: [Profile(name: "Safari", scope: safari)])
+        #expect(config.activeAppProfile(forApp: nil) == nil)
+        #expect(config.activeAppProfile(forApp: "com.unknown") == nil)
+    }
+
+    @Test("hasActiveGlobalProfile tracks the global switch")
+    func globalSwitch() {
+        #expect(Configuration(profiles: [Profile(name: "Default")]).hasActiveGlobalProfile)
+        #expect(!Configuration(profiles: [Profile(name: "Default", isEnabled: false)]).hasActiveGlobalProfile)
+        #expect(!Configuration(profiles: [Profile(name: "Safari", scope: safari)]).hasActiveGlobalProfile)
+    }
+}

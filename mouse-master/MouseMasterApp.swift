@@ -18,7 +18,8 @@ struct MouseMasterApp: App {
         MenuBarExtra("Mouse Master", systemImage: "cursorarrow.click") {
             MenuBarContent(
                 coordinator: root.remappingCoordinator,
-                permissions: root.permissionsViewModel
+                permissions: root.permissionsViewModel,
+                launchAtLogin: root.launchAtLoginViewModel
             )
         }
 
@@ -27,7 +28,8 @@ struct MouseMasterApp: App {
                 permissions: root.permissionsViewModel,
                 liveEvents: root.liveEventsViewModel,
                 configuration: root.configurationStore,
-                mappings: root.mappingsViewModel
+                mappings: root.mappingsViewModel,
+                launchAtLogin: root.launchAtLoginViewModel
             )
         }
     }

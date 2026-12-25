@@ -9,7 +9,8 @@ public enum PermissionKind: String, CaseIterable, Sendable {
     case accessibility
     /// Required to listen to HID-level mouse/keyboard input (macOS 10.15+).
     case inputMonitoring
-    // `automation` (Apple Events) is added in Milestone 5, only for script actions.
+    // No `automation` (Apple Events) case: no action sends Apple Events —
+    // shortcuts run via the `shortcuts://` URL scheme instead.
 }
 
 public extension PermissionKind {

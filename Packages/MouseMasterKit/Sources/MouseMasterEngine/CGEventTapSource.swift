@@ -90,6 +90,36 @@ private final class TapContext: @unchecked Sendable {
 
     func run(_ action: Action) { dispatch(action) }
 
+    /// Called by the pending-click timer. The timer is scheduled on the tap
+    /// thread's run loop, so `processor` is still only touched on that thread.
+    func expirePendingClick(_ pending: PendingClickExpiry) {
+        stateLock.lock()
+        let engine = self.engine
+        stateLock.unlock()
+        if let action = processor.expirePendingClick(
+            buttonNumber: pending.buttonNumber,
+            releasedAt: pending.releasedAt,
+            using: engine
+        ) {
+            run(action)
+        }
+    }
+
+    /// Fires `expirePendingClick` after `pending.delay` on the current (tap)
+    /// thread's run loop. One-shot CFRunLoopTimer rather than
+    /// `DispatchQueue.asyncAfter`: a dispatch queue would run the expiry on
+    /// another thread and race the tap callback over `processor`.
+    func schedule(_ pending: PendingClickExpiry) {
+        let timer = CFRunLoopTimerCreateWithHandler(
+            kCFAllocatorDefault,
+            CFAbsoluteTimeGetCurrent() + pending.delay,
+            0, 0, 0
+        ) { [weak self] _ in
+            self?.expirePendingClick(pending)
+        }
+        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .commonModes)
+    }
+
     // MARK: Tap re-enable
 
     func setTap(_ tap: CFMachPort) { tapLock.lock(); self.tap = tap; tapLock.unlock() }
@@ -130,10 +160,40 @@ private func tapCallback(
     context.observe(mouseEvent) // feed every subscriber (debug log, recorder)
 
     let decision = context.decide(mouseEvent)
-    if let action = decision.action {
+    for button in decision.replayPresses {
+        postReplayedPress(button, like: event)
+    }
+    for action in decision.actions {
         context.run(action) // dispatched off-thread; returns immediately
     }
+    if let pending = decision.pendingClick {
+        context.schedule(pending) // held click: fire as single if no second click
+    }
     return decision.consume ? nil : Unmanaged.passUnretained(event)
+}
+
+/// Posts a synthetic button-down for a press the processor swallowed but has
+/// now handed back as an ordinary drag. Synchronous, on the tap thread, rather
+/// than through the async action dispatcher: the down must be queued before the
+/// drags that follow this callback, or the app would see motion before the
+/// press. Placed at the current pointer position (the drag event's), so the app
+/// misses only the few points of motion spent deciding. Marked synthetic, so
+/// the tap passes it straight through when it comes back around.
+private func postReplayedPress(_ button: MouseButton, like event: CGEvent) {
+    let (type, cgButton): (CGEventType, CGMouseButton) = switch button {
+    case .left: (.leftMouseDown, .left)
+    case .right: (.rightMouseDown, .right)
+    case .middle, .extra: (.otherMouseDown, .center)
+    }
+    let source = CGEventSource(stateID: .combinedSessionState)
+    source?.userData = mouseMasterSyntheticEventMarker
+    guard let down = CGEvent(
+        mouseEventSource: source, mouseType: type,
+        mouseCursorPosition: event.location, mouseButton: cgButton
+    ) else { return }
+    down.setIntegerValueField(.mouseEventButtonNumber, value: Int64(button.buttonNumber))
+    down.flags = event.flags
+    down.post(tap: .cgSessionEventTap)
 }
 
 /// `EventSource` + `RemappingEngine` backed by a CoreGraphics session event tap.
