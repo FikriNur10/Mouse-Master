@@ -140,6 +140,7 @@ none, literally cannot import the UI, Engine, or Data layers.
 
 ```
 mouse-master/                        # repo root
+├── mouse-master.xcworkspace         # OPEN THIS — project + package as roots (needed for Cmd-U)
 ├── mouse-master.xcodeproj           # app target; shared scheme in xcshareddata/xcschemes/
 ├── mouse-master/                    # App target sources (auto-synchronized file group)
 │   ├── MouseMasterApp.swift         # @main — MenuBarExtra + Settings scenes
@@ -155,13 +156,26 @@ mouse-master/                        # repo root
 │       │   ├── MouseMasterData/     # repositories, persistence          → depends on Domain
 │       │   ├── MouseMasterEngine/   # CGEventTap, app monitor, executors → depends on Domain
 │       │   └── MouseMasterUI/       # SwiftUI views + view models         → depends on Domain
-│       └── Tests/
-│           └── MouseMasterDomainTests/
+│       └── Tests/                   # one test target per library target
+│           ├── MouseMasterDomainTests/
+│           ├── MouseMasterDataTests/
+│           ├── MouseMasterEngineTests/
+│           └── MouseMasterUITests/
 └── docs/
 ```
 
 Dependency graph: `app → { MouseMasterUI, MouseMasterEngine, MouseMasterData } →
 MouseMasterDomain`. No module depends sideways on another peer.
+
+#### Running tests
+
+- **Xcode:** open `mouse-master.xcworkspace` (not the `.xcodeproj`) and press Cmd-U. The
+  `mouse-master` scheme lists all four package test targets with coverage on. Opened via the
+  bare `.xcodeproj`, the package is only a dependency, so Xcode exposes none of its test
+  bundles ("There are no test bundles available to test").
+- **Terminal:** `cd Packages/MouseMasterKit && swift test`. If `xcode-select -p` points at
+  the Command Line Tools, the UI target fails to build (the CLT toolchain lacks the SwiftUI
+  macro plugins) — prefix with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 
 ### The event pipeline (hot path)
 

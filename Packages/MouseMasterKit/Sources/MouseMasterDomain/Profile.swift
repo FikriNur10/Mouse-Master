@@ -3,8 +3,8 @@ import Foundation
 /// Where a profile's mappings apply.
 ///
 /// `global` is the default fallback; `app` scopes a profile to one application
-/// by bundle identifier. Resolving *which* profile is active from the frontmost
-/// app is Milestone 7 — this type just carries the intent.
+/// by bundle identifier. This type just carries the intent; resolving which
+/// profiles apply for the frontmost app is `Configuration.activeMappings(forApp:)`.
 public enum ProfileScope: Hashable, Sendable, Codable {
     case global
     case app(bundleIdentifier: String)

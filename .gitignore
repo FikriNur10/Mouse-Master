@@ -4,6 +4,7 @@
 # Xcode
 build/
 DerivedData/
+Products/
 .build-xcode/
 *.xcuserstate
 xcuserdata/

@@ -3,7 +3,7 @@ import Foundation
 @testable import MouseMasterDomain
 
 /// Round-trip tests proving the domain model persists faithfully — the
-/// foundation the Milestone 4 config store relies on.
+/// foundation the persisted config store relies on.
 @Suite("Codable round-trips")
 struct RuleCodableTests {
     private func roundTrip<T: Codable & Equatable>(_ value: T) throws -> T {

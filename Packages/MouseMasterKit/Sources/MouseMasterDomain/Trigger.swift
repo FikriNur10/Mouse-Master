@@ -1,8 +1,8 @@
 /// How a button press is qualified in time.
 ///
-/// The model supports all three; the *stateless* recognizer in `RuleEngine`
-/// only produces `.single` from a lone event. Recognizing `.double` and
-/// `.longPress` requires timing state and arrives with Milestone 5.
+/// The *stateless* recognizer in `RuleEngine` only produces `.single` from a
+/// lone event. `.double` and `.longPress` need timing state across events and
+/// are recognized by `EventProcessor`.
 public enum ClickKind: String, Hashable, Sendable, Codable, CaseIterable {
     case single
     case double

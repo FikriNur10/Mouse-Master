@@ -124,3 +124,43 @@ struct ScrollDirectionTests {
         #expect(ScrollDirection(motionX: 0, motionY: 0) == nil)
     }
 }
+
+extension RuleEngineTests {
+    // The profile convenience init compiles the profile's mappings, including
+    // its enabled/disabled filtering.
+    @Test("init(profile:) compiles the profile's mappings")
+    func initFromProfile() {
+        let enabled = Trigger.button(.extra(4), click: .single, modifiers: [])
+        let disabled = Trigger.button(.extra(5), click: .single, modifiers: [])
+        let profile = Profile(name: "P", scope: .global, mappings: [
+            Mapping(trigger: enabled, action: .system(.mute)),
+            Mapping(trigger: disabled, action: .doNothing, isEnabled: false),
+        ])
+        let e = RuleEngine(profile: profile)
+        #expect(e.action(for: enabled) == .system(.mute))
+        #expect(e.action(for: disabled) == nil)
+    }
+
+    @Test("init(profile:) with an empty profile matches nothing")
+    func initFromEmptyProfile() {
+        let e = RuleEngine(profile: Profile(name: "Empty", scope: .global))
+        #expect(e.action(for: MouseEvent(kind: .buttonDown(.middle))) == nil)
+    }
+
+    // Drag motion alone never implies a trigger, even with modifiers held or
+    // a bound button — gestures are recognized statefully elsewhere.
+    @Test("dragged events imply no immediate trigger")
+    func draggedNoTrigger() {
+        #expect(RuleEngine.immediateTrigger(for: MouseEvent(kind: .dragged(deltaX: 40, deltaY: 0))) == nil)
+        #expect(RuleEngine.immediateTrigger(
+            for: MouseEvent(kind: .dragged(deltaX: 0, deltaY: -40), modifiers: [.command])
+        ) == nil)
+        let e = engine([Mapping(trigger: .gesture(.middle, .right, modifiers: []), action: .doNothing)])
+        #expect(e.action(for: MouseEvent(kind: .dragged(deltaX: 100, deltaY: 0))) == nil)
+    }
+
+    @Test("zero-delta scroll implies no trigger")
+    func zeroScrollNoTrigger() {
+        #expect(RuleEngine.immediateTrigger(for: MouseEvent(kind: .scroll(deltaX: 0, deltaY: 0))) == nil)
+    }
+}

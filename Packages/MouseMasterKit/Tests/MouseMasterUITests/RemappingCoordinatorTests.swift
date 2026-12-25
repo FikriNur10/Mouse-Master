@@ -112,3 +112,112 @@ struct RemappingCoordinatorTests {
         #expect(engine.lastRules?.action(for: trigger) == .system(.missionControl))
     }
 }
+
+// MARK: - Lifecycle
+
+extension RemappingCoordinatorTests {
+    // The first reconciliation runs immediately, not after the 1s poll interval.
+    @Test("activate reconciles immediately")
+    func activateSyncsImmediately() async {
+        let (coordinator, engine) = makeCoordinator(ready: true)
+        coordinator.activate()
+        #expect(await waitUntil(timeout: .milliseconds(500)) { engine.ruleUpdates == 1 })
+        #expect(engine.started == 1)
+        coordinator.deactivate()
+    }
+
+    // A second activate must not spawn a second loop (which would double the
+    // tick rate and fire a second immediate sync).
+    @Test("activate is idempotent")
+    func activateIsIdempotent() async {
+        let (coordinator, engine) = makeCoordinator(ready: true)
+        coordinator.activate()
+        coordinator.activate()
+        #expect(await waitUntil { engine.ruleUpdates >= 1 })
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(engine.ruleUpdates == 1)
+        coordinator.deactivate()
+    }
+
+    // Deactivating before the loop's first turn means it never syncs.
+    @Test("deactivate before the first tick prevents any sync")
+    func deactivateBeforeFirstTick() async {
+        let (coordinator, engine) = makeCoordinator(ready: true)
+        coordinator.activate()
+        coordinator.deactivate() // same actor turn: the loop task hasn't run yet
+        try? await Task.sleep(for: .milliseconds(100))
+        #expect(engine.ruleUpdates == 0)
+    }
+
+    // Waits past one poll interval (1s) to prove the running loop stops. Real
+    // time instead of an injected clock: one ~1.3s test doesn't justify adding
+    // a clock dependency to the production type.
+    @Test("deactivate stops a running loop")
+    func deactivateStopsLoop() async {
+        let (coordinator, engine) = makeCoordinator(ready: true)
+        coordinator.activate()
+        #expect(await waitUntil { engine.ruleUpdates == 1 })
+        coordinator.deactivate()
+        try? await Task.sleep(for: .milliseconds(1300))
+        #expect(engine.ruleUpdates == 1)
+    }
+
+    @Test("activate after deactivate starts a fresh loop")
+    func reactivate() async {
+        let (coordinator, engine) = makeCoordinator(ready: true)
+        coordinator.activate()
+        #expect(await waitUntil { engine.ruleUpdates == 1 })
+        coordinator.deactivate()
+        coordinator.activate()
+        #expect(await waitUntil(timeout: .milliseconds(500)) { engine.ruleUpdates == 2 })
+        coordinator.deactivate()
+    }
+
+    // Recording suppresses remapping even while the kill switch is on.
+    @Test("recording disables remapping until it ends")
+    func recordingSuppresses() {
+        let (coordinator, engine) = makeCoordinator(ready: true)
+        coordinator.isRecording = true
+        #expect(engine.lastEnabled == false)
+        coordinator.sync()
+        #expect(engine.lastEnabled == false)
+        coordinator.isRecording = false
+        #expect(engine.lastEnabled == true)
+    }
+}
+
+// MARK: - Active-profile indicator
+
+extension RemappingCoordinatorTests {
+    @Test("indicator shows the frontmost app's profile")
+    func indicatorAppProfile() {
+        let (coordinator, _) = makeCoordinator(ready: true, config: perAppConfig, frontmost: "com.apple.Safari")
+        coordinator.sync()
+        #expect(coordinator.activeProfileName == "Safari")
+    }
+
+    @Test("indicator shows Global when the app has no profile")
+    func indicatorGlobal() {
+        let (coordinator, _) = makeCoordinator(ready: true, config: perAppConfig, frontmost: "com.unknown.App")
+        coordinator.sync()
+        #expect(coordinator.activeProfileName == "Global")
+    }
+
+    @Test("indicator shows None when Global is off and no app profile applies")
+    func indicatorNone() {
+        let config = Configuration(profiles: [Profile(name: "Default", isEnabled: false)])
+        let (coordinator, _) = makeCoordinator(ready: true, config: config, frontmost: nil)
+        coordinator.sync()
+        #expect(coordinator.activeProfileName == "None")
+    }
+
+    // A disabled app profile falls back, and the indicator must say so.
+    @Test("indicator falls back to Global for a disabled app profile")
+    func indicatorDisabledApp() {
+        var config = perAppConfig
+        config.profiles[1].isEnabled = false
+        let (coordinator, _) = makeCoordinator(ready: true, config: config, frontmost: "com.apple.Safari")
+        coordinator.sync()
+        #expect(coordinator.activeProfileName == "Global")
+    }
+}

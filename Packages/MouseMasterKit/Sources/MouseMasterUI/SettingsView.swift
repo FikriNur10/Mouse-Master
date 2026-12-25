@@ -2,29 +2,32 @@ import SwiftUI
 
 /// The app's Settings window, organized as tabs.
 ///
-/// Grows a tab per milestone: Setup (onboarding, M1), Mappings (editor +
-/// import/export, M4/M6), and Live Events (debug, M2).
+/// Tabs: Setup (permissions onboarding + launch at login), Mappings (profile
+/// picker, mapping editor, import/export), Live Events (debug), and About.
 public struct SettingsView: View {
     private let permissions: PermissionsViewModel
     private let liveEvents: LiveEventsViewModel
     private let configuration: ConfigurationStore
     private let mappings: MappingsViewModel
+    private let launchAtLogin: LaunchAtLoginViewModel
 
     public init(
         permissions: PermissionsViewModel,
         liveEvents: LiveEventsViewModel,
         configuration: ConfigurationStore,
-        mappings: MappingsViewModel
+        mappings: MappingsViewModel,
+        launchAtLogin: LaunchAtLoginViewModel
     ) {
         self.permissions = permissions
         self.liveEvents = liveEvents
         self.configuration = configuration
         self.mappings = mappings
+        self.launchAtLogin = launchAtLogin
     }
 
     public var body: some View {
         TabView {
-            SetupTab(permissions: permissions)
+            SetupTab(permissions: permissions, launchAtLogin: launchAtLogin)
                 .tabItem { Label("Setup", systemImage: "checklist") }
 
             ProfilesView(mappings: mappings, store: configuration)
@@ -45,6 +48,7 @@ public struct SettingsView: View {
 /// Onboarding / identity tab: app title plus the permissions flow.
 private struct SetupTab: View {
     let permissions: PermissionsViewModel
+    let launchAtLogin: LaunchAtLoginViewModel
 
     var body: some View {
         VStack(spacing: 20) {
@@ -57,6 +61,8 @@ private struct SetupTab: View {
             }
 
             PermissionsView(model: permissions)
+            Divider()
+            LaunchAtLoginView(model: launchAtLogin)
             Spacer()
         }
         .padding(24)

@@ -1,6 +1,6 @@
 # Feature: Button Remapping
 
-**Status:** In progress — M2 (capture), M3 (model), M5 (execution), M6 (editor + trigger recorder shipped); double/long-press deferred
+**Status:** In progress — M2 (capture), M3 (model), M5 (execution), M6 (editor + trigger recorder shipped); double-click and long-press shipped; triple/press-and-hold not implemented
 **Depends on:** [Permissions & Onboarding](permissions-and-onboarding.md),
 [Action Library](action-library.md)
 
@@ -43,7 +43,7 @@ Remapping makes every button programmable.
 - [ ] A mapping fires only when its exact `(button, modifiers, click type)` trigger matches.
 - [ ] Replace mode suppresses the native behavior; Augment mode preserves it.
 - [ ] Unmapped buttons pass through untouched.
-- [ ] Long-press vs single-click are disambiguated by the configured threshold.
+- [x] Long-press vs single-click are disambiguated by the configured threshold.
 - [ ] Remapping a primary button (0/1) requires explicit confirmation.
 
 ## Open questions

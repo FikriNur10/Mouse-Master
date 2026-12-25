@@ -55,8 +55,8 @@ public enum MouseButton: Hashable, Sendable, Codable {
 }
 
 extension MouseButton: CustomStringConvertible {
-    /// A short, stable, human-readable name — handy for the live event log the
-    /// Engine will surface in Milestone 2.
+    /// A short, stable, human-readable name, used in the live event log and
+    /// rule summaries.
     public var description: String {
         switch self {
         case .left: "left"

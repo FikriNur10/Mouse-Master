@@ -39,7 +39,7 @@ public enum SystemAction: String, Hashable, Sendable, Codable, CaseIterable {
 /// What happens when a trigger fires.
 ///
 /// A pure data description — *how* each case is executed lives in the Engine's
-/// action dispatcher (Milestone 5). Kept `Codable` so mappings persist, and
+/// action dispatcher. Kept `Codable` so mappings persist, and
 /// `Hashable` so it can be a dictionary value alongside its trigger key.
 public enum Action: Hashable, Sendable, Codable {
     case sendKeystroke(KeyStroke)

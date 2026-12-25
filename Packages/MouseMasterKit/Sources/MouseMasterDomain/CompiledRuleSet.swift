@@ -2,8 +2,7 @@
 ///
 /// This is the "compiled rule snapshot" the architecture calls for: mappings
 /// are reduced to a `[Trigger: Action]` table so matching is an O(1) hash
-/// lookup with no allocation — cheap enough to run on the event-tap hot path
-/// once the active tap arrives (Milestone 5).
+/// lookup with no allocation — cheap enough to run on the event-tap hot path.
 ///
 /// Compilation drops disabled mappings and resolves duplicate triggers
 /// **last-wins** (a later mapping overrides an earlier one). Overridden triggers
@@ -35,11 +34,12 @@ public struct CompiledRuleSet: Sendable, Equatable {
     }
 
     /// Whether `button` (with these `modifiers`) has any binding that can only be
-    /// resolved *after* the press — a long-press or a gesture. The recognizer
+    /// resolved *after* the press — a long-press, a gesture, or a double-click. The recognizer
     /// uses this to decide whether to defer a button-down or fire it instantly,
     /// so ordinary single-click mappings keep their zero-latency behavior.
     public func hasDeferredTrigger(for button: MouseButton, modifiers: ModifierKeys) -> Bool {
-        if action(for: .button(button, click: .longPress, modifiers: modifiers)) != nil {
+        if action(for: .button(button, click: .longPress, modifiers: modifiers)) != nil
+            || action(for: .button(button, click: .double, modifiers: modifiers)) != nil {
             return true
         }
         return ScrollDirection.allCases.contains {

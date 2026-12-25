@@ -78,6 +78,19 @@ public extension Configuration {
 }
 
 public extension Configuration {
+    /// The first enabled profile scoped to `bundleIdentifier`, or `nil` when
+    /// none matches (or no app is given). The single lookup both rule
+    /// resolution and the menu's active-profile indicator use, so they agree.
+    func activeAppProfile(forApp bundleIdentifier: String?) -> Profile? {
+        guard let bundleIdentifier else { return nil }
+        return profiles.first { $0.scope == .app(bundleIdentifier: bundleIdentifier) && $0.isEnabled }
+    }
+
+    /// Whether an enabled global profile exists.
+    var hasActiveGlobalProfile: Bool {
+        profiles.contains { $0.scope == .global && $0.isEnabled }
+    }
+
     /// Mappings from the first enabled global profile.
     var activeGlobalMappings: [Mapping] {
         profiles.first { $0.scope == .global && $0.isEnabled }?.mappings ?? []
@@ -90,12 +103,7 @@ public extension Configuration {
     /// `bundleIdentifier` is given or no enabled app profile matches.
     func activeMappings(forApp bundleIdentifier: String?) -> [Mapping] {
         let global = activeGlobalMappings
-        guard
-            let bundleIdentifier,
-            let appMappings = profiles.first(where: {
-                $0.scope == .app(bundleIdentifier: bundleIdentifier) && $0.isEnabled
-            })?.mappings
-        else {
+        guard let appMappings = activeAppProfile(forApp: bundleIdentifier)?.mappings else {
             return global
         }
         // App wins on conflicts: drop any global mapping whose trigger an *enabled*

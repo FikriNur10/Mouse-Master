@@ -3,8 +3,8 @@
 /// Wraps a `CompiledRuleSet` and adds *stateless* recognition: it derives the
 /// immediate trigger a single `MouseEvent` implies and looks up its action.
 /// Fires on button **press**; button-up yields nothing. Temporal recognition
-/// (double-click, long-press, gestures) needs state kept across events and is
-/// layered on by the recognizer in Milestone 5 — this engine stays pure.
+/// (double-click, long-press, gestures) needs state kept across events and
+/// lives in `EventProcessor` — this engine stays pure.
 public struct RuleEngine: Sendable {
     public let ruleSet: CompiledRuleSet
 

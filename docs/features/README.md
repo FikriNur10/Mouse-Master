@@ -16,11 +16,11 @@ M6).
 | [Button Remapping](button-remapping.md)                    | M2, M3, M5, M6       | In progress |
 | [Scroll & Gesture Triggers](scroll-and-gesture-triggers.md) | M2, M3, M5           | In progress |
 | [Action Library](action-library.md)                        | M5                   | In progress |
-| [Per-App Profiles](per-app-profiles.md)                    | M7                   | Planned |
+| [Per-App Profiles](per-app-profiles.md)                    | M7                   | In progress |
 | [Configuration Import/Export](configuration-import-export.md) | M4                | In progress |
 | [Menu-Bar Control](menu-bar-control.md)                    | M0, M8               | In progress |
 | [Permissions & Onboarding](permissions-and-onboarding.md)  | M1                   | In progress |
-| [Launch at Login](launch-at-login.md)                      | M8                   | Planned |
+| [Launch at Login](launch-at-login.md)                      | M8                   | Shipped |
 
 Status values: **Planned** → **In progress** → **Shipped**. Update the row when a feature's
 state changes.

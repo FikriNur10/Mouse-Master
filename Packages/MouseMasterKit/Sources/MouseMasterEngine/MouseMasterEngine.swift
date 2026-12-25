@@ -1,8 +1,7 @@
 // MouseMasterEngine — the Infrastructure/Platform layer.
 //
-// Placeholder for Milestone 0. This module will host the CGEventTap wrapper,
-// the NSWorkspace-based frontmost-app monitor, and the off-thread action
-// dispatcher. It is established now so the boundary exists from the start; the
-// event tap arrives in Milestone 2.
+// Hosts the platform adapters for the Domain ports: the CGEventTap wrapper,
+// the NSWorkspace-based frontmost-app service, the off-thread action
+// dispatcher, and the permission and login-item services.
 //
 // See docs/README.md#the-event-pipeline-hot-path

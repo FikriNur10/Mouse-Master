@@ -20,8 +20,8 @@ public final class PermissionsViewModel {
         self.snapshot = service.snapshot()
     }
 
-    /// `true` when every required permission is granted — the gate the engine
-    /// will check before starting in later milestones.
+    /// `true` when every required permission is granted — the gate the
+    /// coordinator checks before starting the event tap.
     public var isReady: Bool { snapshot.isReady }
 
     /// Re-reads current state from the system. Cheap; called on a poll and when

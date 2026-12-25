@@ -1,7 +1,8 @@
 # Feature: Per-App Profiles
 
 **Status:** In progress — core resolution shipped (`Configuration.activeMappings(forApp:)`
-+ `FrontmostAppProviding`, resolved in `RemappingCoordinator.sync()`); isolated mode pending.
++ `FrontmostAppProviding`, resolved in `RemappingCoordinator.sync()`); in-app profile editor
+shipped (incl. per-profile enable switch); isolated mode pending.
 **Depends on:** [Button Remapping](button-remapping.md),
 [Configuration Import/Export](configuration-import-export.md)
 
@@ -28,6 +29,24 @@ into one-size-fits-all mappings and lose most of the value of remapping.
   changes. The swap is off the hot path (≤1s latency on app switch; events are never lagged).
 - Profiles can be individually enabled/disabled (a disabled app profile falls back to Global).
 - *Pending:* a per-app profile opting to **not** fall through to Global (isolated mode).
+
+### Editing (Mappings tab)
+
+- A **Profile:** popup above the mapping list lists *Global* first, then app profiles sorted
+  by name (case-insensitive). The list below shows and edits only the selected profile.
+- **Add App Profile…** opens an app picker (starts in `/Applications`). The profile is named
+  from the bundle's `CFBundleDisplayName` → `CFBundleName` → file name, and scoped by bundle
+  id. Picking an app that already has a profile just selects it — resolution only ever uses
+  the first profile per app, so a duplicate would never fire. Bundles without a bundle id are
+  ignored.
+- **Remove "<App>" Profile** appears only for an app profile; Global can't be removed (it is
+  the fallback every app resolves against) and `ConfigurationStore.deleteProfile` refuses it.
+- An empty app profile explains that Global mappings still apply in that app.
+- An **Enabled** switch next to the popup turns the selected profile on or off (Global too).
+  Off profiles read *"Name (off)"* in the popup, and the list shows why its mappings don't
+  apply (an off app profile falls back to Global; off Global applies nowhere).
+- If the selected profile disappears (e.g. *Import → Replace*), the editor falls back to
+  Global. Edits addressed to a removed app profile are dropped, never redirected to Global.
 
 ## Acceptance criteria
 
